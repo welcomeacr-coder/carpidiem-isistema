@@ -1,0 +1,1062 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - Hamburgueria</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #fffefe;
+            color: #212529;
+            line-height: 1.6;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        h1 {
+            color: #e17400;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .header-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s;
+            text-decoration: none;
+        }
+        
+        .btn-primary {
+            background: #f57200;
+            color: white;
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+        
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+        
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+        
+        .btn-info {
+            background: #17a2b8;
+            color: white;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+        
+        .btn.paused {
+            background: #6c757d;
+        }
+        
+        .btn.refreshing {
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .dashboard-card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            text-align: center;
+            border-left: 4px solid #ff7700;
+        }
+        
+        .dashboard-card h3 {
+            color: #6c757d;
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .dashboard-card .value {
+            font-size: 2.2rem;
+            font-weight: bold;
+            color: #ff7700;
+            margin-bottom: 5px;
+        }
+        
+        .dashboard-card .subtitle {
+            color: #6c757d;
+            font-size: 0.8rem;
+        }
+        
+        .filters {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .filter-btn {
+            padding: 10px 20px;
+            background: #e9ecef;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+        
+        .filter-btn.active {
+            background: #ff7700;
+            color: white;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 40px;
+            display: none;
+        }
+        
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #ff7700;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+        
+        .pedidos-list {
+            display: grid;
+            gap: 20px;
+        }
+        
+        .pedido-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: relative;
+            border-left: 5px solid #ff7700;
+        }
+        
+        .pedido-card.status-pendente {
+            border-left-color: #dc3545;
+        }
+        
+        .pedido-card.status-andamento {
+            border-left-color: #ffc107;
+        }
+        
+        .pedido-card.status-entregue {
+            border-left-color: #28a745;
+        }
+        
+        .pedido-card.status-cancelado {
+            border-left-color: #6c757d;
+        }
+        
+        .pedido-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .pedido-info h3 {
+            color: #212529;
+            margin-bottom: 5px;
+        }
+        
+        .pedido-data {
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
+        
+        .status-badge {
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+        
+        .status-badge.pendente {
+            background: #dc3545;
+            color: white;
+        }
+        
+        .status-badge.andamento {
+            background: #ffc107;
+            color: #000;
+        }
+        
+        .status-badge.entregue {
+            background: #28a745;
+            color: white;
+        }
+        
+        .status-badge.cancelado {
+            background: #6c757d;
+            color: white;
+        }
+        
+        .pedido-cliente {
+            margin-bottom: 15px;
+        }
+        
+        .pedido-cliente p {
+            margin-bottom: 5px;
+        }
+        
+        .endereco {
+            color: #6c757d;
+            font-style: italic;
+        }
+        
+        .observacoes {
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 5px;
+            margin-top: 10px;
+            font-style: italic;
+        }
+        
+        .pedido-items {
+            margin-bottom: 15px;
+        }
+        
+        .pedido-items h4 {
+            margin-bottom: 10px;
+            color: #495057;
+        }
+        
+        .item {
+            display: flex;
+            justify-content: space-between;
+            padding: 5px 0;
+            border-bottom: 1px solid #f1f1f1;
+        }
+        
+        .quantidade {
+            font-weight: bold;
+            color: #ff7700;
+        }
+        
+        .pedido-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #f1f1f1;
+        }
+        
+        .pedido-total {
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+        
+        .metodo-pagamento {
+            display: block;
+            font-size: 0.9rem;
+            color: #6c757d;
+            margin-top: 5px;
+        }
+        
+        .pedido-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .btn-action {
+            padding: 8px 12px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.3s;
+        }
+        
+        .btn-andamento {
+            background: #ffc107;
+            color: #000;
+        }
+        
+        .btn-entregue {
+            background: #28a745;
+            color: white;
+        }
+        
+        .btn-cancelar {
+            background: #dc3545;
+            color: white;
+        }
+        
+        .btn-whatsapp {
+            background: #25d366;
+            color: white;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #6c757d;
+        }
+        
+        .empty-state i {
+            font-size: 48px;
+            margin-bottom: 20px;
+            color: #dee2e6;
+        }
+
+        /* Notificações */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            border-radius: 8px;
+            color: white;
+            z-index: 10000;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            animation: slideIn 0.3s ease;
+        }
+
+        .notification.success { background: #28a745; }
+        .notification.error { background: #dc3545; }
+        .notification.info { background: #17a2b8; }
+        .notification button {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 18px;
+            cursor: pointer;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        /* Badge para pedidos locais */
+        .local-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #ffc107;
+            color: #000;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.7rem;
+            font-weight: bold;
+        }
+
+        /* Seção de faturamento */
+        .faturamento-section {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        .faturamento-section h2 {
+            color: #ff7700;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .faturamento-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .faturamento-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            border-top: 3px solid #ff7700;
+        }
+
+        .faturamento-card h3 {
+            color: #6c757d;
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+        }
+
+        .faturamento-card .valor {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #ff7700;
+        }
+
+        @media (max-width: 768px) {
+            .header-actions {
+                flex-direction: column;
+                width: 100%;
+            }
+            
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .pedido-header {
+                flex-direction: column;
+            }
+            
+            .pedido-footer {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .pedido-actions {
+                justify-content: center;
+            }
+
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+
+            .faturamento-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-hamburger"></i> Painel Admin - Hamburgueria</h1>
+            <div class="header-actions">
+                <button id="toggleRefresh" class="btn btn-primary">
+                    <i class="fas fa-pause"></i> Pausar Auto-Refresh
+                </button>
+                <button id="refreshBtn" class="btn btn-secondary btn-refresh">
+                    <i class="fas fa-sync-alt"></i> Atualizar
+                </button>
+                <button onclick="exportPDF()" class="btn btn-info">
+                    <i class="fas fa-file-pdf"></i> Exportar PDF
+                </button>
+                <button onclick="clearOldOrders()" class="btn btn-danger">
+                    <i class="fas fa-trash"></i> Limpar Locais
+                </button>
+            </div>
+        </header>
+
+        <!-- Seção de Faturamento -->
+        <section class="faturamento-section">
+            <h2><i class="fas fa-chart-line"></i> Faturamento</h2>
+            <div class="faturamento-grid">
+                <div class="faturamento-card">
+                    <h3>Faturamento Total</h3>
+                    <div class="valor" id="faturamentoTotal">R$ 0,00</div>
+                </div>
+                <div class="faturamento-card">
+                    <h3>Faturamento Hoje</h3>
+                    <div class="valor" id="faturamentoHoje">R$ 0,00</div>
+                </div>
+                <div class="faturamento-card">
+                    <h3>Pedidos Entregues</h3>
+                    <div class="valor" id="pedidosEntregues">0</div>
+                </div>
+                <div class="faturamento-card">
+                    <h3>Ticket Médio</h3>
+                    <div class="valor" id="ticketMedio">R$ 0,00</div>
+                </div>
+            </div>
+        </section>
+
+        <div class="dashboard">
+            <div class="dashboard-card">
+                <h3>Total de Pedidos</h3>
+                <div class="value" id="totalPedidos">0</div>
+                <div class="subtitle">Todos os pedidos</div>
+            </div>
+            <div class="dashboard-card">
+                <h3>Pedidos Pendentes</h3>
+                <div class="value" id="pedidosPendentes">0</div>
+                <div class="subtitle">Aguardando preparo</div>
+            </div>
+            <div class="dashboard-card">
+                <h3>Em Andamento</h3>
+                <div class="value" id="pedidosAndamento">0</div>
+                <div class="subtitle">Em preparação</div>
+            </div>
+            <div class="dashboard-card">
+                <h3>Taxa de Entrega</h3>
+                <div class="value" id="taxaEntrega">R$ 0,00</div>
+                <div class="subtitle">Total de taxas</div>
+            </div>
+        </div>
+
+        <div class="filters">
+            <button class="filter-btn active" data-filter="todos">Todos os Pedidos</button>
+            <button class="filter-btn" data-filter="pendentes">Pendentes</button>
+            <button class="filter-btn" data-filter="andamento">Em Andamento</button>
+            <button class="filter-btn" data-filter="entregues">Entregues</button>
+        </div>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>Carregando pedidos...</p>
+        </div>
+
+        <div class="pedidos-list" id="pedidosList">
+            <!-- Lista de pedidos será inserida aqui -->
+        </div>
+    </div>
+
+    <script>
+        // Configuração da API
+        const API_URL = 'http://localhost:3000';
+
+        // Estado da aplicação
+        let pedidos = [];
+        let currentFilter = 'todos';
+        let autoRefresh = true;
+        let refreshInterval;
+
+        // Elementos do DOM
+        const pedidosList = document.getElementById('pedidosList');
+        const totalPedidos = document.getElementById('totalPedidos');
+        const pedidosPendentes = document.getElementById('pedidosPendentes');
+        const pedidosAndamento = document.getElementById('pedidosAndamento');
+        const taxaEntrega = document.getElementById('taxaEntrega');
+        const faturamentoTotal = document.getElementById('faturamentoTotal');
+        const faturamentoHoje = document.getElementById('faturamentoHoje');
+        const pedidosEntregues = document.getElementById('pedidosEntregues');
+        const ticketMedio = document.getElementById('ticketMedio');
+        const loadingElement = document.getElementById('loading');
+        const filterButtons = document.querySelectorAll('.filter-btn');
+        const toggleRefreshBtn = document.getElementById('toggleRefresh');
+        const refreshBtn = document.getElementById('refreshBtn');
+
+        // Inicialização
+        document.addEventListener('DOMContentLoaded', function() {
+            loadPedidos();
+            setupEventListeners();
+            startAutoRefresh();
+            
+            // Escutar eventos de novos pedidos (se estiver na mesma sessão)
+            window.addEventListener('novoPedidoSalvo', function(event) {
+                console.log('Novo pedido detectado:', event.detail);
+                if (autoRefresh) {
+                    loadPedidos();
+                }
+            });
+
+            // Sistema de comunicação entre abas (Broadcast Channel)
+            const broadcastChannel = new BroadcastChannel('carpdiem_pedidos');
+            broadcastChannel.addEventListener('message', (event) => {
+                if (event.data.type === 'NOVO_PEDIDO' && autoRefresh) {
+                    console.log('Novo pedido recebido via broadcast');
+                    loadPedidos();
+                }
+            });
+
+            // Polling mais agressivo para desenvolvimento
+            setInterval(() => {
+                if (autoRefresh && document.visibilityState === 'visible') {
+                    loadPedidos();
+                }
+            }, 5000); // 5 segundos
+        });
+
+        // Configurar event listeners
+        function setupEventListeners() {
+            // Filtros
+            filterButtons.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    currentFilter = this.getAttribute('data-filter');
+                    filterButtons.forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    renderPedidos();
+                });
+            });
+            
+            // Controle de atualização automática
+            toggleRefreshBtn.addEventListener('click', function() {
+                autoRefresh = !autoRefresh;
+                if (autoRefresh) {
+                    startAutoRefresh();
+                    this.innerHTML = '<i class="fas fa-pause"></i> Pausar Auto-Refresh';
+                    this.classList.remove('paused');
+                    showNotification('Atualização automática ativada', 'success');
+                } else {
+                    stopAutoRefresh();
+                    this.innerHTML = '<i class="fas fa-play"></i> Iniciar Auto-Refresh';
+                    this.classList.add('paused');
+                    showNotification('Atualização automática pausada', 'info');
+                }
+            });
+            
+            // Botão de atualização manual
+            refreshBtn.addEventListener('click', function() {
+                loadPedidos();
+                // Feedback visual
+                this.classList.add('refreshing');
+                setTimeout(() => {
+                    this.classList.remove('refreshing');
+                }, 1000);
+            });
+        }
+
+        // Carregar pedidos da API
+        async function loadPedidos() {
+            try {
+                loadingElement.style.display = 'block';
+                
+                const response = await fetch(`${API_URL}/api/pedidos`);
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    pedidos = data.pedidos || [];
+                    console.log('Pedidos carregados:', pedidos.length);
+                } else {
+                    throw new Error(`Erro HTTP: ${response.status}`);
+                }
+            } catch (error) {
+                console.error('Erro ao carregar pedidos da API:', error);
+                // Fallback para localStorage
+                pedidos = JSON.parse(localStorage.getItem('carpdiem_pedidos')) || [];
+                console.log('Usando pedidos do localStorage:', pedidos.length);
+            } finally {
+                loadingElement.style.display = 'none';
+                updateStats();
+                updateFaturamento();
+                renderPedidos();
+            }
+        }
+
+        // Atualizar estatísticas
+        function updateStats() {
+            const total = pedidos.length;
+            const pendentes = pedidos.filter(p => p.status === 'pendente').length;
+            const andamento = pedidos.filter(p => p.status === 'andamento').length;
+            const totalTaxaEntrega = pedidos.reduce((sum, pedido) => sum + (pedido.taxa_entrega || 0), 0);
+            
+            totalPedidos.textContent = total;
+            pedidosPendentes.textContent = pendentes;
+            pedidosAndamento.textContent = andamento;
+            taxaEntrega.textContent = `R$ ${totalTaxaEntrega.toFixed(2)}`;
+        }
+
+        // Atualizar seção de faturamento
+        function updateFaturamento() {
+            const hoje = new Date().toDateString();
+            
+            // Faturamento total (apenas pedidos entregues)
+            const pedidosEntreguesList = pedidos.filter(p => p.status === 'entregue');
+            const faturamentoTotalValor = pedidosEntreguesList.reduce((sum, pedido) => sum + (pedido.total || 0), 0);
+            
+            // Faturamento de hoje
+            const faturamentoHojeValor = pedidosEntreguesList
+                .filter(p => new Date(p.data_pedido || p.created_at).toDateString() === hoje)
+                .reduce((sum, pedido) => sum + (pedido.total || 0), 0);
+            
+            // Ticket médio
+            const ticketMedioValor = pedidosEntreguesList.length > 0 
+                ? faturamentoTotalValor / pedidosEntreguesList.length 
+                : 0;
+            
+            faturamentoTotal.textContent = `R$ ${faturamentoTotalValor.toFixed(2)}`;
+            faturamentoHoje.textContent = `R$ ${faturamentoHojeValor.toFixed(2)}`;
+            pedidosEntregues.textContent = pedidosEntreguesList.length;
+            ticketMedio.textContent = `R$ ${ticketMedioValor.toFixed(2)}`;
+        }
+
+        // Renderizar lista de pedidos
+        function renderPedidos() {
+            let pedidosFiltrados = pedidos;
+            
+            // Aplicar filtro
+            if (currentFilter === 'pendentes') {
+                pedidosFiltrados = pedidos.filter(p => p.status === 'pendente');
+            } else if (currentFilter === 'andamento') {
+                pedidosFiltrados = pedidos.filter(p => p.status === 'andamento');
+            } else if (currentFilter === 'entregues') {
+                pedidosFiltrados = pedidos.filter(p => p.status === 'entregue');
+            }
+            
+            // Ordenar por data (mais recentes primeiro)
+            pedidosFiltrados.sort((a, b) => {
+                const dateA = new Date(a.data_pedido || a.created_at);
+                const dateB = new Date(b.data_pedido || b.created_at);
+                return dateB - dateA;
+            });
+            
+            if (pedidosFiltrados.length === 0) {
+                pedidosList.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-clipboard-list"></i>
+                        <p>Nenhum pedido encontrado</p>
+                        <p class="subtitle">Tente alterar o filtro ou aguarde novos pedidos</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            pedidosList.innerHTML = '';
+            
+            pedidosFiltrados.forEach(pedido => {
+                const pedidoElement = createPedidoElement(pedido);
+                pedidosList.appendChild(pedidoElement);
+            });
+        }
+
+        // Criar elemento de pedido
+        function createPedidoElement(pedido) {
+            const div = document.createElement('div');
+            div.className = `pedido-card status-${pedido.status}`;
+            
+            const dataPedido = new Date(pedido.data_pedido || pedido.created_at);
+            const formatoData = dataPedido.toLocaleString('pt-BR');
+            
+            // Calcular total
+            const total = pedido.total || pedido.items?.reduce((sum, item) => sum + (item.subtotal || 0), 0) || 0;
+            
+            div.innerHTML = `
+                <div class="pedido-header">
+                    <div class="pedido-info">
+                        <h3>Pedido #${pedido.numero_pedido || pedido.id_local || pedido._id}</h3>
+                        <span class="pedido-data">${formatoData}</span>
+                    </div>
+                    <div class="pedido-status">
+                        <span class="status-badge ${pedido.status}">${getStatusText(pedido.status)}</span>
+                    </div>
+                </div>
+                
+                <div class="pedido-cliente">
+                    <p><strong>${pedido.cliente_nome}</strong></p>
+                    <p>${pedido.cliente_telefone}</p>
+                    <p class="endereco">${pedido.cliente_endereco}</p>
+                    ${pedido.observacoes ? `<p class="observacoes">Obs: ${pedido.observacoes}</p>` : ''}
+                </div>
+                
+                <div class="pedido-items">
+                    <h4>Itens do Pedido:</h4>
+                    ${pedido.items ? pedido.items.map(item => `
+                        <div class="item">
+                            <span class="quantidade">${item.quantidade}x</span>
+                            <span class="nome">${item.produto_nome}</span>
+                            <span class="preco">R$ ${(item.subtotal || item.preco_unitario * item.quantidade).toFixed(2)}</span>
+                        </div>
+                    `).join('') : ''}
+                </div>
+                
+                <div class="pedido-footer">
+                    <div class="pedido-total">
+                        <strong>Total: R$ ${total.toFixed(2)}</strong>
+                        <span class="metodo-pagamento">${getPaymentMethodText(pedido.metodo_pagamento)}</span>
+                        ${pedido.taxa_entrega ? `<span class="metodo-pagamento">Taxa entrega: R$ ${pedido.taxa_entrega.toFixed(2)}</span>` : ''}
+                    </div>
+                    <div class="pedido-actions">
+                        ${pedido.status === 'pendente' ? `
+                            <button class="btn-action btn-andamento" onclick="updateStatus('${pedido._id || pedido.id_local}', 'andamento')">
+                                <i class="fas fa-play"></i> Iniciar
+                            </button>
+                        ` : ''}
+                        
+                        ${pedido.status === 'andamento' ? `
+                            <button class="btn-action btn-entregue" onclick="updateStatus('${pedido._id || pedido.id_local}', 'entregue')">
+                                <i class="fas fa-check"></i> Entregue
+                            </button>
+                        ` : ''}
+                        
+                        ${pedido.status !== 'entregue' ? `
+                            <button class="btn-action btn-cancelar" onclick="updateStatus('${pedido._id || pedido.id_local}', 'cancelado')">
+                                <i class="fas fa-times"></i> Cancelar
+                            </button>
+                        ` : ''}
+                        
+                        <button class="btn-action btn-whatsapp" onclick="contactCustomer('${pedido.cliente_telefone}', '${pedido.numero_pedido || pedido.id_local}')">
+                            <i class="fab fa-whatsapp"></i> WhatsApp
+                        </button>
+                    </div>
+                </div>
+                
+                ${pedido.local ? '<div class="local-badge">📱 Salvo Localmente</div>' : ''}
+            `;
+            
+            return div;
+        }
+
+        // Funções auxiliares
+        function getStatusText(status) {
+            const statusMap = {
+                'pendente': 'Pendente',
+                'andamento': 'Em Andamento',
+                'entregue': 'Entregue',
+                'cancelado': 'Cancelado'
+            };
+            return statusMap[status] || status;
+        }
+
+        function getPaymentMethodText(metodo) {
+            const methodMap = {
+                'pix': 'PIX',
+                'dinheiro': 'Dinheiro',
+                'cartao': 'Cartão'
+            };
+            return methodMap[metodo] || metodo;
+        }
+
+        // Atualizar status do pedido
+        async function updateStatus(pedidoId, novoStatus) {
+            try {
+                // Se for um pedido local, atualizar no localStorage
+                if (pedidoId.startsWith('local_')) {
+                    const pedidos = JSON.parse(localStorage.getItem('carpdiem_pedidos')) || [];
+                    const pedidoIndex = pedidos.findIndex(p => p.id_local === pedidoId);
+                    if (pedidoIndex !== -1) {
+                        pedidos[pedidoIndex].status = novoStatus;
+                        pedidos[pedidoIndex].updated_at = new Date();
+                        localStorage.setItem('carpdiem_pedidos', JSON.stringify(pedidos));
+                    }
+                } else {
+                    // Atualizar na API
+                    const response = await fetch(`${API_URL}/api/pedidos/${pedidoId}`, {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ status: novoStatus })
+                    });
+                    
+                    if (!response.ok) {
+                        throw new Error('Erro ao atualizar pedido');
+                    }
+                }
+                
+                // Recarregar pedidos
+                loadPedidos();
+                
+                // Feedback
+                showNotification(`Status atualizado para: ${getStatusText(novoStatus)}`, 'success');
+                
+            } catch (error) {
+                console.error('Erro ao atualizar status:', error);
+                showNotification('Erro ao atualizar status', 'error');
+            }
+        }
+
+        // Contactar cliente via WhatsApp
+        function contactCustomer(telefone, numeroPedido) {
+            const mensagem = `Olá! Aqui é da Hamburgueria. Em relação ao seu pedido #${numeroPedido}, gostaria de informar que...`;
+            const url = `https://wa.me/55${telefone.replace(/\D/g, '')}?text=${encodeURIComponent(mensagem)}`;
+            window.open(url, '_blank');
+        }
+
+        // Sistema de notificações
+        function showNotification(mensagem, tipo = 'info') {
+            // Remover notificações existentes
+            document.querySelectorAll('.notification').forEach(notif => notif.remove());
+            
+            const notification = document.createElement('div');
+            notification.className = `notification ${tipo}`;
+            notification.innerHTML = `
+                <span>${mensagem}</span>
+                <button onclick="this.parentElement.remove()">&times;</button>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                if (notification.parentElement) {
+                    notification.remove();
+                }
+            }, 5000);
+        }
+
+        // Sistema de auto-refresh
+        function startAutoRefresh() {
+            stopAutoRefresh(); // Parar qualquer intervalo existente
+            refreshInterval = setInterval(() => {
+                if (autoRefresh && document.visibilityState === 'visible') {
+                    loadPedidos();
+                    console.log('Auto-refresh executado:', new Date().toLocaleTimeString());
+                }
+            }, 10000); // Atualizar a cada 10 segundos
+        }
+
+        function stopAutoRefresh() {
+            if (refreshInterval) {
+                clearInterval(refreshInterval);
+            }
+        }
+
+        // Exportar dados em PDF
+        function exportPDF() {
+            // Verificar se jsPDF está disponível
+            if (typeof window.jspdf !== 'undefined') {
+                const { jsPDF } = window.jspdf;
+                
+                try {
+                    const doc = new jsPDF();
+                    
+                    // Cabeçalho
+                    doc.setFillColor(255, 119, 0);
+                    doc.rect(0, 0, 210, 30, 'F');
+                    doc.setTextColor(255, 255, 255);
+                    doc.setFontSize(20);
+                    doc.text('Relatório de Pedidos - Hamburgueria', 105, 15, { align: 'center' });
+                    
+                    // Data de emissão
+                    doc.setFontSize(10);
+                    doc.text(`Emitido em: ${new Date().toLocaleString('pt-BR')}`, 105, 25, { align: 'center' });
+                    
+                    // Resetar cor do texto
+                    doc.setTextColor(0, 0, 0);
+                    
+                    let y = 40;
+                    
+                    // Resumo
+                    doc.setFontSize(16);
+                    doc.text('Resumo do Faturamento', 20, y);
+                    y += 10;
+                    
+                    doc.setFontSize(10);
+                    const pedidosEntreguesList = pedidos.filter(p => p.status === 'entregue');
+                    const faturamentoTotal = pedidosEntreguesList.reduce((sum, p) => sum + (p.total || 0), 0);
+                    const hoje = new Date().toDateString();
+                    const faturamentoHoje = pedidosEntreguesList
+                        .filter(p => new Date(p.data_pedido || p.created_at).toDateString() === hoje)
+                        .reduce((sum, p) => sum + (p.total || 0), 0);
+                    
+                    doc.text(`Total de Pedidos: ${pedidos.length}`, 20, y);
+                    y += 5;
+                    doc.text(`Pedidos Entregues: ${pedidosEntreguesList.length}`, 20, y);
+                    y += 5;
+                    doc.text(`Faturamento Total: R$ ${faturamentoTotal.toFixed(2)}`, 20, y);
+                    y += 5;
+                    doc.text(`Faturamento Hoje: R$ ${faturamentoHoje.toFixed(2)}`, 20, y);
+                    y += 10;
+                    
+                    // Tabela de pedidos
+                    if (pedidos.length > 0) {
+                        doc.setFontSize(16);
+                        doc.text('Lista de Pedidos', 20, y);
+                        y += 10;
+                        
+                        const tableData = pedidos.map(pedido => {
+                            const data = new Date(pedido.data_pedido || pedido.created_at);
+                            return [
+                                pedido.numero_pedido || pedido.id_local || pedido._id,
+                                pedido.cliente_nome,
+                                `R$ ${(pedido.total || 0).toFixed(2)}`,
+                                getStatusText(pedido.status),
+                                data.toLocaleDateString('pt-BR')
+                            ];
+                        });
+                        
+                        doc.autoTable({
+                            startY: y,
+                            head: [['Nº Pedido', 'Cliente', 'Valor', 'Status', 'Data']],
+                            body: tableData,
+                            theme: 'grid',
+                            headStyles: { fillColor: [255, 119, 0] }
+                        });
+                    }
+                    
+                    // Salvar PDF
+                    doc.save(`relatorio-pedidos-${new Date().toISOString().split('T')[0]}.pdf`);
+                    showNotification('PDF exportado com sucesso!', 'success');
+                    
+                } catch (error) {
+                    console.error('Erro ao gerar PDF:', error);
+                    showNotification('Erro ao exportar PDF', 'error');
+                }
+            } else {
+                showNotification('Biblioteca PDF não carregada', 'error');
+            }
+        }
+
+        // Limpar pedidos antigos (localStorage)
+        function clearOldOrders() {
+            if (confirm('Tem certeza que deseja limpar todos os pedidos locais? Esta ação não pode ser desfeita.')) {
+                localStorage.removeItem('carpdiem_pedidos');
+                loadPedidos();
+                showNotification('Pedidos locais limpos com sucesso', 'success');
+            }
+        }
+
+        // Global functions
+        window.updateStatus = updateStatus;
+        window.contactCustomer = contactCustomer;
+        window.exportPDF = exportPDF;
+        window.clearOldOrders = clearOldOrders;
+    </script>
+</body>
+</html>
